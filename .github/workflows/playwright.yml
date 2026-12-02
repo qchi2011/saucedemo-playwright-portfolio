@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
+      # The report must be built even when a test fails, so the failure can be inspected.
+      # The step still fails the job: `npm test` exits non-zero and nothing below masks it.
       - run: npm test
         env:
           CI: 'true'
@@ -34,3 +36,42 @@ jobs:
             playwright-report/
             allure-results/
           retention-days: 14
+
+  # Builds the Allure report and publishes it to GitHub Pages.
+  # Runs after `test` whether it passed or failed, but only on pushes to main, so a pull
+  # request never overwrites the public report.
+  report:
+    needs: test
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: .
+      - name: Build Allure report
+        run: npm run report:allure
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+      - id: deploy
+        uses: actions/deploy-pages@v4

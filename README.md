@@ -14,7 +14,8 @@ This is a personal portfolio project. It tests a public demo site only.
 - **Traceability**: every test title carries a test case ID (`[SD_LOGIN_TC_001] ...`) that maps to a
   written manual test case in [docs/testcases](docs/testcases/README.md).
 - **Allure report** with description, severity, tags, `Arrange / Act / Assert` steps, and a screenshot on every test.
-- **CI** on GitHub Actions, with the report uploaded as an artifact.
+- **CI** on GitHub Actions. After every push to `main` the Allure report is published to GitHub Pages:
+  **[live Allure report](https://qchi2011.github.io/saucedemo-playwright-portfolio/)**.
 
 ## Project layout
 
